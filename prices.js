@@ -1,5 +1,12 @@
 // Prices per model. Key = product id (the image file name); each product has one rate per model.
 // Source: PRICE LIST UPDATED ON 26.09.2026.xlsx (matched on product code).
+// Where the catalogue and the sheet use different codes, the sheet row was picked by name:
+//   CH-PL-6_STANDING -> CH-PL-8
+//   B-VKUP_AB-DIP-CHIN -> B-VKDC
+//   R-D3_2-TIER -> R-D2
+//   R-BS-SQ_BOX -> R-BS-B
+//   XMS-EXTR -> XMS-EXT
+//   A-OT-SLB -> A-BAG-SLB
 // Missing = "Price on request". You can also edit live in the app via  #/admin  then "Export prices".
 window.MODELS = ["ALPHA", "ALPHA NEW", "ALPHA PLUS"];
 window.PRICES = {
@@ -15,7 +22,7 @@ window.PRICES = {
   "PL-DAFB.png": {"ALPHA":55000,"ALPHA NEW":55000,"ALPHA PLUS":55000},
   "PL-DADB.png": {"ALPHA":55000,"ALPHA NEW":55000,"ALPHA PLUS":55000},
   "CH-PL-3.png": {"ALPHA":52000,"ALPHA NEW":52000,"ALPHA PLUS":52000},
-  "CH-PL-6_STANDING.png": {"ALPHA":58000,"ALPHA NEW":58000,"ALPHA PLUS":58000},
+  "CH-PL-6_STANDING.png": {"ALPHA":55000,"ALPHA NEW":55000,"ALPHA PLUS":55000},
   "BA-PIN-5.png": {"ALPHA":70000,"ALPHA NEW":78000,"ALPHA PLUS":84000},
   "BA-PIN-7.png": {"ALPHA":68000,"ALPHA NEW":74000,"ALPHA PLUS":82000},
   "BA-PIN-6.png": {"ALPHA":70000,"ALPHA NEW":78000,"ALPHA PLUS":84000},
@@ -110,14 +117,14 @@ window.PRICES = {
   "B-H-B.png": {"ALPHA":34000,"ALPHA NEW":34000,"ALPHA PLUS":34000},
   "B-ABS.png": {"ALPHA":30000,"ALPHA NEW":30000,"ALPHA PLUS":30000},
   "B-DS.png": {"ALPHA":28000,"ALPHA NEW":28000,"ALPHA PLUS":28000},
-  "B-VKUP_AB-DIP-CHIN.png": {"ALPHA":30000,"ALPHA NEW":30000,"ALPHA PLUS":30000},
+  "B-VKUP_AB-DIP-CHIN.png": {"ALPHA":36000,"ALPHA NEW":36000,"ALPHA PLUS":36000},
   "B-TW.png": {"ALPHA":18000,"ALPHA NEW":18000,"ALPHA PLUS":18000},
   "B-TW2.png": {"ALPHA":26000,"ALPHA NEW":26000,"ALPHA PLUS":26000},
   "B-AW.png": {"ALPHA":20000,"ALPHA NEW":20000,"ALPHA PLUS":20000},
   "B-VKUP_KNEE-UP.png": {"ALPHA":30000,"ALPHA NEW":30000,"ALPHA PLUS":30000},
   "R-D3_3-TIER.png": {"ALPHA":36000,"ALPHA NEW":36000,"ALPHA PLUS":36000},
-  "R-D3_2-TIER.png": {"ALPHA":36000,"ALPHA NEW":36000,"ALPHA PLUS":36000},
-  "R-BS-SQ_BOX.png": {"ALPHA":12000,"ALPHA NEW":12000,"ALPHA PLUS":12000},
+  "R-D3_2-TIER.png": {"ALPHA":28000,"ALPHA NEW":28000,"ALPHA PLUS":28000},
+  "R-BS-SQ_BOX.png": {"ALPHA":14000,"ALPHA NEW":14000,"ALPHA PLUS":14000},
   "R-BP.png": {"ALPHA":20000,"ALPHA NEW":20000,"ALPHA PLUS":20000},
   "R-BS-SQ_SQUARE.png": {"ALPHA":12000,"ALPHA NEW":12000,"ALPHA PLUS":12000},
   "R-BS-Z.png": {"ALPHA":12000,"ALPHA NEW":12000,"ALPHA PLUS":12000},
@@ -206,7 +213,29 @@ window.PRICES = {
   "CR-SM1.png": {"ALPHA":120000,"ALPHA NEW":120000,"ALPHA PLUS":120000},
   "CR-SM2.png": {"ALPHA":130000,"ALPHA NEW":130000,"ALPHA PLUS":130000},
   "CR-SM3.png": {"ALPHA":110000,"ALPHA NEW":110000,"ALPHA PLUS":110000},
-  "CR-ABC.png": {"ALPHA":32000,"ALPHA NEW":32000,"ALPHA PLUS":32000}
+  "CR-ABC.png": {"ALPHA":32000,"ALPHA NEW":32000,"ALPHA PLUS":32000},
+  "XMS-EXTR.png": {"ALPHA":150000,"ALPHA NEW":150000,"ALPHA PLUS":150000},
+  "A-OT-SLB.png": {"ALPHA":350,"ALPHA NEW":350,"ALPHA PLUS":350}
+};
+// Rates that are per unit of weight or length, not per item.
+window.UNITS = {
+  "A-DB-MB.png": "kg",
+  "A-DB-DB.png": "kg",
+  "A-DB-KB.png": "kg",
+  "A-DB-VD.png": "kg",
+  "A-PL-RPL.png": "kg",
+  "A-PL-CBP.png": "kg",
+  "A-BAR-FS.png": "kg",
+  "A-BAR-FEZ.png": "kg",
+  "A-OT-SLB.png": "kg",
+  "A-TILE-RT.png": "ft",
+  "A-BAR-SB.png": "ft",
+  "A-BAR-EZ.png": "ft",
+  "A-OT-BR.png": "m"
+};
+// Shown instead of a number when one product has several sizes.
+window.PRICE_LABELS = {
+  "A-BAG-GB.png": "₹2,000 (65 cm) / ₹2,400 (75 cm)"
 };
 window.CURRENCY = "₹";
 window.DESCRIPTIONS = {

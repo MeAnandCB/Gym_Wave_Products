@@ -12,8 +12,11 @@ const priceOf = (p, m) => { const l = local[p.id]; if (l && typeof l === "object
 const fmt = n => CUR + Number(n).toLocaleString("en-IN");
 let model = localStorage.getItem("gym_model"); if (!MODELS.includes(model)) model = MODELS[0];
 const modelBar = () => `<div class="models" role="tablist">${MODELS.map(m => `<button class="mbtn ${m===model?"on":""}" data-model="${esc(m)}">${esc(m)}</button>`).join("")}</div>`;
+const unitOf = p => (window.UNITS || {})[p.id] || "";
+const labelOf = p => (window.PRICE_LABELS || {})[p.id] || "";
+const rateText = (p, v) => v ? fmt(v) + (unitOf(p) ? " / " + unitOf(p) : "") : labelOf(p) || "Price on request";
 const priceHtml = (p, cls="price") => { const v = priceOf(p, model);
-  return v ? `<div class="${cls}">${fmt(v)}</div>` : `<div class="${cls} na">Price on request</div>`; };
+  return `<div class="${cls}${v ? "" : labelOf(p) ? " sizes" : " na"}">${esc(rateText(p, v))}</div>`; };
 
 // ---------- cart ----------
 let cart = JSON.parse(localStorage.getItem("gym_cart") || "{}"); // id -> qty
@@ -29,7 +32,7 @@ function renderCart(){
   let total = 0, anyNA = false;
   $("#cartItems").innerHTML = ids.length ? ids.map(id => {
     const { p, model } = cartItem(id), v = priceOf(p, model); if (v) total += v*cart[id]; else anyNA = true;
-    return `<div class="ci"><img src="${img(p)}" alt=""><div class="t"><b>${esc(p.code)}</b> · ${esc(model)}<br>${esc(p.name)}<br>${v?fmt(v):"Price on request"}</div>
+    return `<div class="ci"><img src="${img(p)}" alt=""><div class="t"><b>${esc(p.code)}</b> · ${esc(model)}<br>${esc(p.name)}<br>${esc(rateText(p, v))}${v && unitOf(p) ? ` × ${cart[id]} ${unitOf(p)}` : ""}</div>
       <div class="qty"><button data-d="-1" data-id="${esc(id)}">−</button><span>${cart[id]}</span><button data-d="1" data-id="${esc(id)}">+</button></div>
       <button class="rm" data-rm="${esc(id)}" title="Remove">✕</button></div>`;
   }).join("") : `<p class="empty">Your cart is empty.</p>`;
@@ -48,7 +51,7 @@ $("#closeCart").onclick = scrim.onclick = () => openCart(false);
 $("#clearCart").onclick = () => { cart = {}; saveCart(); };
 $("#copyOrder").onclick = () => {
   const lines = Object.keys(cart).filter(cartItem).map(id => { const { p, model } = cartItem(id), v = priceOf(p, model);
-    return `${p.code} (${model}) - ${p.name} x${cart[id]}` + (v ? ` = ${fmt(v*cart[id])}` : " (price on request)"); });
+    return `${p.code} (${model}) - ${p.name} x${cart[id]}${unitOf(p) ? " " + unitOf(p) : ""}` + (v ? ` = ${fmt(v*cart[id])}` : ` (${labelOf(p) || "price on request"})`); });
   if (!lines.length) return toast("Cart is empty");
   navigator.clipboard.writeText(lines.join("\n") + "\n" + $("#cartTotal").textContent).then(()=>toast("Order copied"), ()=>toast("Copy failed"));
 };
@@ -97,6 +100,7 @@ function detailView(id){
       <dl><dt>Item code</dt><dd>${esc(p.code)}</dd><dt>Category</dt><dd>${esc(p.category)}</dd><dt>Catalogue page</dt><dd>${p.page}</dd></dl>
       <div class="pmodel"><span>Select model</span>${modelBar()}</div>
       <div class="row"><div class="qty"><button id="qm">−</button><span id="qv">1</span><button id="qp">+</button></div>
+      ${unitOf(p) ? `<span class="unit">Quantity in ${unitOf(p)}</span>` : ""}
       <button class="primary" id="add">Add to cart</button></div></div></div>
   ${rel.length ? `<div class="related"><h3>More in ${esc(p.category)}</h3><div class="grid">${rel.map((p,i)=>cardHtml(p,i)).join("")}</div></div>` : ""}`;
   let n = 1; const qv = $("#qv");

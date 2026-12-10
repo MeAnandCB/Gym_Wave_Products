@@ -850,7 +850,7 @@
     {
         "id":  "B-H-B.png",
         "image":  "B-H-B.png",
-        "code":  "B-H-B",
+        "code":  "B-H/B",
         "name":  "HYPER EXTENSION",
         "category":  "BENCH",
         "page":  27
