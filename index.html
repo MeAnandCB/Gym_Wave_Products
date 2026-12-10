@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gym Equipment Catalogue</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#/"><i>🏋</i><span><b>Gym Catalogue</b><small>Equipment</small></span></a>
+  <div class="searchbox">
+    <input id="q" type="search" placeholder="Search by code or name  (e.g. CH-PIN-2)" autocomplete="off">
+    <button id="searchBtn" type="button">Search</button>
+  </div>
+  <div id="modelSlot"></div>
+  <button id="cartBtn" class="cartbtn" type="button" aria-label="Open cart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.6 12.4a2 2 0 0 0 2 1.6h7.8a2 2 0 0 0 2-1.5L21 8H6"/></svg><span class="lbl">Cart</span><span id="cartCount">0</span></button>
+</header>
+<section class="hero"><div class="orb"></div><div class="hero-in"><h1>Commercial gym equipment,<br><span>built to perform.</span></h1><p>Browse the full range, switch between ALPHA, ALPHA NEW and ALPHA PLUS to see each model's rate, and build your order in seconds.</p></div></section>
+
+<main id="app"></main>
+
+<aside id="drawer" class="drawer" hidden>
+  <div class="drawer-head"><h2>Your cart</h2><button id="closeCart" type="button">✕</button></div>
+  <div id="cartItems"></div>
+  <div class="drawer-foot">
+    <div class="total"><span>Total</span><strong id="cartTotal">0</strong></div>
+    <button id="copyOrder" class="primary" type="button">Copy order list</button>
+    <button id="clearCart" class="ghost" type="button">Clear cart</button>
+  </div>
+</aside>
+<div id="scrim" class="scrim" hidden></div>
+<div id="toast" class="toast" hidden></div>
+
+<script src="products.js"></script>
+<script src="prices.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
