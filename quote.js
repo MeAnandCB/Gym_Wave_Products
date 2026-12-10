@@ -72,7 +72,8 @@ function words(n){
 const SHEET_CSS = `
 #sheet{width:210mm;margin:0 auto;color:#000;font:9.5pt/1.4 Calibri,"Segoe UI",Arial,sans-serif;text-align:left}
 #sheet *{box-sizing:border-box}
-#sheet .pg{width:210mm;height:297mm;padding:10mm;background:#fff;overflow:hidden}
+#sheet .pg{width:210mm;height:297mm;padding:10mm;background:#fff;overflow:hidden;position:relative}
+#sheet .wm{position:absolute;left:25mm;top:68.5mm;width:160mm;height:160mm;object-fit:contain;opacity:.07;pointer-events:none}
 #sheet table{width:100%;border-collapse:collapse}
 #sheet .qhead{display:flex;text-align:center;justify-content:space-between;align-items:center;gap:8mm;padding-bottom:4mm}
 #sheet .qhead .who{flex:1;min-width:0}
@@ -331,7 +332,7 @@ function render(app, ctx){
     if (part.length) placeTerms(); else partHigh = 0;
     if (partHigh + signHigh > space) pages.push({ head: false, body: sign }); else pages[pages.length-1].body += sign;
 
-    sheet.innerHTML = pages.map(p => `<div class="pg">${p.head ? header : ""}${p.body}</div>`).join("");
+    sheet.innerHTML = pages.map(p => `<div class="pg">${p.head ? header : ""}${p.body}<img class="wm" src="${window.QLOGO || "logo-full.png"}" alt=""/></div>`).join("");
     sheet.querySelectorAll(".terms").forEach(e => { e.style.fontSize = fontStyle; });
     sheet.querySelectorAll(".items .im img").forEach(i => { i.style.height = photo; });
     totals();
