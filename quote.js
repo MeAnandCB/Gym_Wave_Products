@@ -100,7 +100,8 @@ const SHEET_CSS = `
 #sheet #qwords{font-weight:700;font-size:10.5pt}
 #sheet .terms{padding:2mm}
 #sheet .terms ul{margin:1mm 0 0;padding-left:5mm}
-#sheet .terms li{min-height:1.4em}
+#sheet .terms .ln{min-height:1.4em}
+#sheet .terms li.cont{list-style:none}
 #sheet .sign .left{vertical-align:bottom}
 #sheet .sign .sg{width:60mm;height:32mm;text-align:center;position:relative}
 #sheet .sign .sg b{position:absolute;left:0;right:0;bottom:1.5mm}
@@ -246,28 +247,24 @@ function render(app, ctx){
         <td class="bank">${bank}</td>
         <td class="words"><b>Total Quotation Amount in Words :</b><div id="qwords">${words(ctx.lines.reduce((t,l) => t + rateOf(l)*l.qty, 0) * (1 + num(q.gst)/100))}</div></td>
         <td class="tot"><div><span>Total (₹)</span><b id="qtotal"></b></div><div><span>GST ${esc(q.gst)}% (₹)</span><b id="qgst"></b></div><div class="grand"><span>Grand Total (₹)</span><b id="qgrand"></b></div></td></tr></tbody></table>`;
-    const terms = list => `<div class="box terms"><b>Terms &amp; Conditions :</b><ul>${list.map(t => `<li>${t.map(esc).join("<br/>")}</li>`).join("")}</ul></div>`;
+    const terms = (list, title) => {
+      const groups = [];
+      list.forEach(l => { if (l.first || !groups.length) groups.push({ cont: !l.first, lines: [] }); groups[groups.length-1].lines.push(l.text); });
+      return `<div class="box terms">${title ? "<b>Terms &amp; Conditions :</b>" : ""}<ul>${groups.map(g => `<li${g.cont ? ' class="cont"' : ""}>${g.lines.map(t => `<div class="ln">${esc(t) || "&#160;"}</div>`).join("")}</li>`).join("")}</ul></div>`;
+    };
     const sign = `<table class="box sign"><tbody>
         ${q.notes.trim() ? `<tr><td colspan="2"><b>Notes :</b> ${multi(q.notes)}</td></tr>` : ""}
         <tr><td class="left"><div>Total Qty : <b class="big" id="qqty"></b></div><div>This is a computer-generated quotation. E. &amp; O. E.</div></td>
         <td class="sg"><div>For, ${esc(company.name)}</div><b>Authorised Signatory</b></td></tr></tbody></table>`;
 
     // measure each block, then share them out over fixed A4 pages
-    const termList = bullets(q.terms), keepHeight = sheet.offsetHeight;
+    const termList = bullets(q.terms).flatMap(t => t.map((text, i) => ({ text, first: i === 0 }))), keepHeight = sheet.offsetHeight;
     sheet.style.minHeight = keepHeight + "px";
-    sheet.innerHTML = `<div class="pg">${header}${intro}${items(rows.join(""))}${sum}${terms(termList)}${sign}</div>`;
+    sheet.innerHTML = `<div class="pg">${header}${intro}${items(rows.join(""))}${sum}${terms(termList, true)}${sign}</div>`;
     const probe = sheet.firstChild, gap = probe.offsetWidth * 3 / 210;
     const high = sel => probe.querySelector(sel).offsetHeight;
-    const pad = probe.offsetWidth * 20 / 210, room = probe.offsetWidth * 297 / 210 - pad - high(".qhead") - 6;
-        const headRow = high(".items thead") + gap + 2, introHigh = high(".intro"), sumHigh = high(".sum") + gap;
-    // shrink the terms a little if that keeps them, notes and signature on one page
-    const box = probe.querySelector(".terms");
-    let size = 9.5;
-    while (size > 7.6 && high(".terms") + high(".sign") + 2*gap > room){ size -= 0.2; box.style.fontSize = size + "pt"; }
-    const fontStyle = box.style.fontSize;
-    const liHigh = [...probe.querySelectorAll(".terms li")].map(li => li.offsetHeight);
-    const termsBase = high(".terms") - liHigh.reduce((a,b) => a+b, 0) + gap, signHigh = high(".sign") + gap;
-    sheet.style.minHeight = "";
+    const pad = probe.offsetWidth * 20 / 210, headHigh = high(".qhead"), room = probe.offsetWidth * 297 / 210 - pad - headHigh - 6;
+    const headRow = high(".items thead") + gap + 2, introHigh = high(".intro"), sumHigh = high(".sum") + gap, signHigh = high(".sign") + gap;
 
     // use smaller photos when that keeps every item and the totals on page 1
     const trs = [...probe.querySelectorAll(".items tbody tr")], photos = [...probe.querySelectorAll(".items .im img")];
@@ -280,11 +277,12 @@ function render(app, ctx){
     if (introHigh + headRow + rowHigh.reduce((a,b) => a+b, 0) + sumHigh > room){
       photo = ""; photos.forEach(i => i.style.height = ""); rowHigh = heights();
     }
+
+    // the letterhead is on page 1 (and a terms page that starts fresh), not on pages that continue
     const pages = [];
-    // the letterhead is on page 1 and the terms page, not on pages where the items continue
-    const limit = () => pages.length ? room + high(".qhead") : room;
+    const limit = () => pages.length ? room + headHigh : room;
     let used = introHigh, top = intro, chunk = [];
-    const close = (tail="") => { pages.push(top + (chunk.length ? items(chunk.join("")) : "") + tail); top = ""; chunk = []; used = 0; };
+    const close = (tail="") => { pages.push({ head: !pages.length, body: top + (chunk.length ? items(chunk.join("")) : "") + tail }); top = ""; chunk = []; used = 0; };
     rows.forEach((row, i) => {
       const need = rowHigh[i] + (chunk.length ? 0 : headRow);
       if (used + need > limit() && (chunk.length || top)) close();
@@ -294,20 +292,46 @@ function render(app, ctx){
     if (used + sumHigh > limit()){
       // never leave the totals alone: take the last item to the new page with them
       const last = chunk.length > 1 ? chunk.pop() : null;
-      close(); if (last) chunk.push(last); close(sum);
-    } else close(sum);
-    const itemPages = pages.length;
+      close();
+      if (last){ chunk.push(last); used = headRow + rowHigh[rowHigh.length-1]; }
+    }
+    let space = limit() - used - sumHigh;   // what is left under the totals
+    close(sum);
 
-    // terms, notes and signature always start on a new page
-    let part = [], high2 = termsBase;
-    termList.forEach((t, i) => {
-      if (part.length && high2 + liHigh[i] > room){ pages.push(terms(part)); part = []; high2 = termsBase; }
-      part.push(t); high2 += liHigh[i];
+    // terms start under the totals when a few lines fit there, then carry on to the next page
+    const box = probe.querySelector(".terms");
+    const lineHeights = () => [...box.querySelectorAll(".ln")].map(l => l.offsetHeight);
+    const baseHigh = () => box.offsetHeight - lineHeights().reduce((a,b) => a+b, 0) + gap;
+    const flow = space >= baseHigh() + 80;
+    let fontStyle = "";
+    if (!flow){
+      // own page: shrink a little if that keeps terms, notes and signature together
+      let size = 9.5;
+      while (size > 7.6 && box.offsetHeight + gap + signHigh > room){ size -= 0.2; box.style.fontSize = size + "pt"; }
+      fontStyle = box.style.fontSize;
+    }
+    const lineHigh = lineHeights(), base = baseHigh();
+    sheet.style.minHeight = "";
+
+    let fresh = !flow, title = true, part = [], partHigh = base;
+    if (fresh) space = room;
+    const placeTerms = () => {
+      const html = terms(part, title);
+      if (fresh) pages.push({ head: true, body: html }); else pages[pages.length-1].body += html;
+      title = false; part = [];
+    };
+    termList.forEach((line, i) => {
+      if (part.length && partHigh + lineHigh[i] > space){
+        placeTerms();
+        pages.push({ head: false, body: "" }); fresh = false;
+        space = room + headHigh; partHigh = base;
+      }
+      part.push(line); partHigh += lineHigh[i];
     });
-    const lastTerms = part.length ? terms(part) : "";
-    if (part.length && high2 + signHigh > room){ pages.push(lastTerms); pages.push(sign); } else pages.push(lastTerms + sign);
+    if (part.length) placeTerms(); else partHigh = 0;
+    if (partHigh + signHigh > space) pages.push({ head: false, body: sign }); else pages[pages.length-1].body += sign;
 
-    sheet.innerHTML = pages.map((body, i) => `<div class="pg">${i === 0 || i >= itemPages ? header : ""}${body}</div>`).join("");
+    sheet.innerHTML = pages.map(p => `<div class="pg">${p.head ? header : ""}${p.body}</div>`).join("");
     sheet.querySelectorAll(".terms").forEach(e => { e.style.fontSize = fontStyle; });
     sheet.querySelectorAll(".items .im img").forEach(i => { i.style.height = photo; });
     totals();
