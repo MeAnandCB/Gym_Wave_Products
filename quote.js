@@ -335,7 +335,19 @@ function render(app, ctx){
     sheet.querySelectorAll(".terms").forEach(e => { e.style.fontSize = fontStyle; });
     sheet.querySelectorAll(".items .im img").forEach(i => { i.style.height = photo; });
     totals();
+    fit();
   }
+
+  // on phones, shrink the A4 pages to the screen width
+  function fit(){
+    const wrap = sheet.parentNode;
+    sheet.style.transform = ""; wrap.style.height = "";
+    const s = wrap.clientWidth / sheet.offsetWidth;
+    if (window.innerWidth > 720 || !(s < 1)) return;
+    sheet.style.transformOrigin = "0 0"; sheet.style.transform = `scale(${s})`;
+    wrap.style.height = Math.ceil(sheet.offsetHeight * s) + "px";
+  }
+  window.onresize = () => { if (sheet.isConnected && sheet.firstChild) fit(); };
 
   function totals(){
     const total = ctx.lines.reduce((s,l) => s + rateOf(l)*l.qty, 0);

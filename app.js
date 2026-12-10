@@ -29,6 +29,7 @@ function renderCart(){
   const ids = Object.keys(cart).filter(cartItem);
   const cc = $("#cartCount"), nc = ids.reduce((s,id)=>s+cart[id],0);
   if (cc.textContent != nc){ cc.textContent = nc; cc.classList.remove("bump"); void cc.offsetWidth; cc.classList.add("bump"); }
+  const tc = $("#tabCount"); tc.textContent = nc; tc.hidden = !nc;
   let total = 0, anyNA = false;
   $("#cartItems").innerHTML = ids.length ? ids.map(id => {
     const { p, model } = cartItem(id), v = priceOf(p, model); if (v) total += v*cart[id]; else anyNA = true;
@@ -95,6 +96,8 @@ function listView(term){
   app.innerHTML = `<div class="chips">${cats.map(c=>`<button class="chip ${c===cat?"on":""}" data-cat="${esc(c)}">${esc(c)}</button>`).join("")}</div>
     <div class="meta">${items.length} product${items.length===1?"":"s"}${term?` for “${esc(term)}”`:""} · prices shown for ${esc(model)}</div>
     ${items.length ? `<div class="grid">${items.map((p,i)=>cardHtml(p,i)).join("")}</div>` : `<div class="empty">No product found. Try another code or name.</div>`}`;
+  const on = app.querySelector(".chip.on"); // keep the chosen category in view on narrow screens
+  if (on) on.parentNode.scrollLeft = on.offsetLeft - 16;
 }
 function detailView(id){
   const p = byId(id);
@@ -141,6 +144,9 @@ function route(){
   const h = location.hash;
   document.body.dataset.view = h.startsWith("#/product/") ? "product" : h === "#/admin" ? "admin" : h === "#/quote" ? "quote" : "list";
   app.oninput = null;
+  const view = document.body.dataset.view;
+  $("#appTitle").textContent = view === "product" ? "Product" : view === "quote" ? "Quotation" : view === "admin" ? "Prices" : "";
+  document.querySelector('[data-tab="home"]').classList.toggle("on", view === "list");
   if (h.startsWith("#/product/")) detailView(decodeURIComponent(h.slice(10).split("?")[0]));
   else if (h === "#/admin") adminView();
   else if (h === "#/quote") quoteView();
@@ -166,6 +172,18 @@ const pickModel = e => {
 app.addEventListener("click", e => {
   if (pickModel(e)) return;
  const c = e.target.closest(".chip"); if (c){ cat = c.dataset.cat; listView(q.value); } });
+// ---------- phone app bar and tab bar ----------
+$("#appBack").onclick = () => { if (history.length > 1) history.back(); else location.hash = "#/"; };
+const goHome = () => { if (location.hash === "#/" || !location.hash) route(); else location.hash = "#/"; };
+$(".tabbar").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const tab = b.dataset.tab;
+  if (tab === "home"){ q.value = ""; cat = "ALL"; goHome(); window.scrollTo(0,0); }
+  else if (tab === "search"){ window.scrollTo(0,0); q.focus(); }
+  else if (tab === "cart") openCart(true);
+  else $("#makeQuote").click();
+});
+new ResizeObserver(() => document.documentElement.style.setProperty("--th", $(".top").offsetHeight + "px")).observe($(".top"));
 window.addEventListener("hashchange", route);
 route();
 })();
