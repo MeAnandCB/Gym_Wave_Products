@@ -49,6 +49,16 @@ const openCart = o => { drawer.hidden = scrim.hidden = !o; };
 $("#cartBtn").onclick = () => openCart(true);
 $("#closeCart").onclick = scrim.onclick = () => openCart(false);
 $("#clearCart").onclick = () => { cart = {}; saveCart(); };
+$("#makeQuote").onclick = () => {
+  if (!Object.keys(cart).some(cartItem)) return toast("Cart is empty");
+  openCart(false);
+  if (location.hash === "#/quote") route(); else location.hash = "#/quote";
+};
+function quoteView(){
+  const lines = Object.keys(cart).filter(cartItem).map(key => { const { p, model } = cartItem(key);
+    return { key, p, model, qty: cart[key], rate: priceOf(p, model) || 0, unit: unitOf(p), note: labelOf(p), full: img(p) }; });
+  window.Quote.render(app, { lines, setQty: (key, n) => { cart[key] = n; saveCart(); } });
+}
 $("#copyOrder").onclick = () => {
   const lines = Object.keys(cart).filter(cartItem).map(id => { const { p, model } = cartItem(id), v = priceOf(p, model);
     return `${p.code} (${model}) - ${p.name} x${cart[id]}${unitOf(p) ? " " + unitOf(p) : ""}` + (v ? ` = ${fmt(v*cart[id])}` : ` (${labelOf(p) || "price on request"})`); });
@@ -83,7 +93,7 @@ function listView(term){
   }
   if (cat !== "ALL") items = items.filter(p => p.category === cat);
   app.innerHTML = `<div class="chips">${cats.map(c=>`<button class="chip ${c===cat?"on":""}" data-cat="${esc(c)}">${esc(c)}</button>`).join("")}</div>
-    <div class="meta">${items.length} product${items.length===1?"":"s"}${term?` for “${esc(term)}”`:""}</div>
+    <div class="meta">${items.length} product${items.length===1?"":"s"}${term?` for “${esc(term)}”`:""} · prices shown for ${esc(model)}</div>
     ${items.length ? `<div class="grid">${items.map((p,i)=>cardHtml(p,i)).join("")}</div>` : `<div class="empty">No product found. Try another code or name.</div>`}`;
 }
 function detailView(id){
@@ -129,10 +139,11 @@ function adminView(){
 // ---------- router ----------
 function route(){
   const h = location.hash;
-  document.body.dataset.view = h.startsWith("#/product/") ? "product" : h === "#/admin" ? "admin" : "list";
+  document.body.dataset.view = h.startsWith("#/product/") ? "product" : h === "#/admin" ? "admin" : h === "#/quote" ? "quote" : "list";
   app.oninput = null;
   if (h.startsWith("#/product/")) detailView(decodeURIComponent(h.slice(10).split("?")[0]));
   else if (h === "#/admin") adminView();
+  else if (h === "#/quote") quoteView();
   else listView(q.value);
   renderCart();
 }
@@ -147,15 +158,11 @@ function doSearch(){
 q.addEventListener("input", () => { if (location.hash === "#/" || !location.hash) listView(q.value); });
 q.addEventListener("keydown", e => { if (e.key === "Enter") doSearch(); });
 $("#searchBtn").onclick = doSearch;
-const slot = $("#modelSlot");
-const drawModels = () => { slot.innerHTML = modelBar(); };
-drawModels();
 const pickModel = e => {
   const mb = e.target.closest(".mbtn"); if (!mb) return false;
-  model = mb.dataset.model; localStorage.setItem("gym_model", model); drawModels();
+  model = mb.dataset.model; localStorage.setItem("gym_model", model);
   const y = window.scrollY; route(); window.scrollTo(0, y); return true;
 };
-slot.addEventListener("click", pickModel);
 app.addEventListener("click", e => {
   if (pickModel(e)) return;
  const c = e.target.closest(".chip"); if (c){ cat = c.dataset.cat; listView(q.value); } });
