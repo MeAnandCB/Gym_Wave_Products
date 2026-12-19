@@ -291,3 +291,51 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   #sheet{transform:none!important}
   .sheetwrap{height:auto!important;overflow:visible!important}
 }
+
+/* ---------- landing + login ---------- */
+body.locked>:not(#gate):not(script){display:none!important}
+body.locked{padding:0!important;background:var(--dark)}
+#gate[hidden]{display:none}
+#logoutBtn svg{width:20px;height:20px}
+#gate[data-screen=landing] .login,#gate[data-screen=login] .landing{display:none}
+
+.landing{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;color:#fff;background:linear-gradient(90deg,rgba(25,4,30,.96) 0%,rgba(25,4,30,.82) 45%,rgba(25,4,30,.25) 100%),url(landing-gym.jpg) center/cover var(--dark);padding:22px clamp(18px,6vw,90px) calc(36px + env(safe-area-inset-bottom))}
+.g-top{display:flex;align-items:center;gap:12px;padding-top:env(safe-area-inset-top)}
+.g-top img{height:42px;padding:3px 6px;border-radius:12px;background:#fff}
+.g-top b{display:block;font-size:19px}
+.g-top small{display:block;font-size:9px;letter-spacing:2px;text-transform:uppercase;color:#c9bfd0}
+.g-link{margin-left:auto;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:12px;padding:9px 18px;font-weight:700}
+.g-hero{margin:auto 0;max-width:620px;padding:40px 0;animation:fadeUp .8s both}
+.g-kicker{margin:0 0 14px;font-size:12px;font-weight:800;letter-spacing:3px;text-transform:uppercase;color:#e9a6f5}
+.g-hero h1{margin:0 0 18px;font-size:clamp(40px,7vw,78px);line-height:1;letter-spacing:-2px}
+.g-hero h1 span{background:linear-gradient(90deg,#e9a6f5,#c23ed6,#e9a6f5);background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 6s linear infinite}
+.g-intro{margin:0 0 28px;font-size:17px;line-height:1.6;color:#d8d2de;max-width:540px}
+.g-cta{font-size:17px;padding:15px 36px}
+.g-points{display:flex;flex-wrap:wrap;gap:34px;list-style:none;margin:40px 0 0;padding:22px 0 0;border-top:1px solid rgba(255,255,255,.16);font-size:13px;color:#c9bfd0}
+.g-points b{display:block;font-size:26px;color:#fff}
+
+.login{min-height:100vh;min-height:100svh;display:grid;grid-template-columns:1.1fr 1fr;background:#fff}
+.l-photo{display:flex;align-items:flex-end;padding:44px;color:#fff;background:linear-gradient(180deg,rgba(25,4,30,.1) 40%,rgba(25,4,30,.92)),url(login-gym.jpg) center/cover var(--dark)}
+.l-photo h2{margin:0;font-size:clamp(26px,3vw,42px);line-height:1.1}
+.l-side{display:grid;place-items:center;padding:32px 20px}
+#loginForm{width:100%;max-width:360px;display:grid;gap:14px;animation:fadeUp .6s both}
+#loginForm>img{height:64px;justify-self:start}
+#loginForm h2{margin:0;font-size:28px}
+#loginForm p{margin:-8px 0 4px;color:var(--mut)}
+#loginForm label{display:grid;gap:6px;font-size:13px;font-weight:700}
+#loginForm input{width:100%;min-width:0;padding:13px 14px;border:1px solid var(--line);border-radius:12px;font:inherit;font-size:16px}
+#loginForm input:focus{outline:2px solid var(--acc2);outline-offset:1px}
+.l-pass{display:flex;gap:8px}
+.l-pass button,.g-back{border:0;background:none;color:var(--acc);font-weight:700;padding:0 4px}
+.g-back{justify-self:start;padding:0}
+#loginError{min-height:18px;font-size:13px;font-weight:600;color:#c62828}
+@media(max-width:720px){
+  .landing{background:linear-gradient(180deg,rgba(25,4,30,.75),rgba(25,4,30,.93)),url(landing-gym.jpg) 65% center/cover var(--dark)}
+  .g-points{gap:24px}
+  .login{grid-template-columns:1fr;grid-template-rows:200px 1fr}
+  .l-photo{padding:20px}
+  .l-side{place-items:start center}
+  #loginForm>img{display:none}
+  .top #logoutBtn{display:flex;margin-left:auto;padding:8px 12px}
+  body:not([data-view=list]) #logoutBtn{display:none}
+}

@@ -13,7 +13,34 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="locked">
+<div id="gate" data-screen="landing" hidden>
+  <section class="landing">
+    <div class="g-top"><img src="logo-mark.png" alt="Fitwave logo"><span><b>Fitwave</b><small>Equipments &amp; Gym Gears</small></span><button type="button" class="g-link" data-go="login">Log in</button></div>
+    <div class="g-hero">
+      <p class="g-kicker">Commercial gym equipment &amp; interiors</p>
+      <h1>Build a gym<br>that <span>moves people.</span></h1>
+      <p class="g-intro">Fitwave brings strength machines, plate-loaded stations, benches, racks, cardio and accessories into one catalogue. Compare the ALPHA, ALPHA NEW and ALPHA PLUS rates, fill your cart and create a quotation in minutes.</p>
+      <button type="button" class="primary g-cta" data-go="login">Get started</button>
+      <ul class="g-points"><li><b>200+</b>products</li><li><b>3</b>model ranges</li><li><b>PDF</b>quotations</li></ul>
+    </div>
+  </section>
+  <section class="login">
+    <div class="l-photo"><h2>Stronger floors.<br>Better workouts.</h2></div>
+    <div class="l-side">
+      <form id="loginForm" autocomplete="on">
+        <button type="button" class="g-back" data-go="landing">← Back</button>
+        <img src="logo-mark.png" alt="Fitwave logo">
+        <h2>Welcome back</h2>
+        <p>Log in to open the catalogue.</p>
+        <label>Username<input id="loginUser" name="username" autocomplete="username" autocapitalize="none" required></label>
+        <label>Password<span class="l-pass"><input id="loginPass" name="password" type="password" autocomplete="current-password" required><button type="button" id="showPass">Show</button></span></label>
+        <div id="loginError" role="alert"></div>
+        <button type="submit" class="primary">Log in</button>
+      </form>
+    </div>
+  </section>
+</div>
 <header class="top">
   <button id="appBack" type="button" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
   <span id="appTitle"></span>
@@ -23,6 +50,7 @@
     <button id="searchBtn" type="button">Search</button>
   </div>
   <button id="cartBtn" class="cartbtn" type="button" aria-label="Open cart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.6 12.4a2 2 0 0 0 2 1.6h7.8a2 2 0 0 0 2-1.5L21 8H6"/></svg><span class="lbl">Cart</span><span id="cartCount">0</span></button>
+  <button id="logoutBtn" class="cartbtn" type="button" aria-label="Log out" title="Log out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5V3h4M16 17l5-5-5-5M21 12H9"/></svg></button>
 </header>
 <section class="hero"><img class="hero-logo" src="logo-full.png" alt="Fitwave Equipments &amp; Gym Gears, accessories and interiors"><div class="hero-in"><h1>Commercial gym equipment,<br><span>built to perform.</span></h1><p>Browse the full range, open a product to see the ALPHA, ALPHA NEW and ALPHA PLUS rates, and build your order in seconds.</p></div></section>
 
@@ -47,6 +75,7 @@
 </nav>
 <div id="toast" class="toast" hidden></div>
 
+<script src="auth.js"></script>
 <script src="products.js"></script>
 <script src="prices.js"></script>
 <script src="quote.js"></script>
